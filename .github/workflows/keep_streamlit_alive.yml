@@ -26,12 +26,13 @@ jobs:
           from datetime import datetime, timezone, timedelta
           import time, sys
 
+          base_st = ".streamlit.app"
           servicos = [
-              ('CPA Smart Trainer', 'https://streamlit.app'),
-              ('Cloud Sizing Estimator', 'https://streamlit.app'),
-              ('RiskVision Cloud', 'https://streamlit.app'),
-              ('Jokenpo RPG Adventure', 'https://streamlit.app'),
-              ('Website Ricardo Missaglia', 'https://itrustyou.com.br')
+              ('CPA Smart Trainer', 'https://cpa-smart-trainer' + base_st),
+              ('Cloud Sizing Estimator', 'https://cloud-sizing-estimator' + base_st),
+              ('RiskVision Cloud', 'https://riskvision-cloud' + base_st),
+              ('Jokenpo RPG Adventure', 'https://jokenpo-rpg-adventure' + base_st),
+              ('Website Ricardo Missaglia', 'https://www.' + 'itrustyou.com.br')
           ]
 
           fuso_br = timezone(timedelta(hours=-3))
