@@ -26,7 +26,7 @@ jobs:
           from datetime import datetime, timezone, timedelta
           import time, sys
 
-          base_st = ".streamlit.app"
+          base_st = '.streamlit.app'
           servicos = [
               ('CPA Smart Trainer', 'https://cpa-smart-trainer' + base_st),
               ('Cloud Sizing Estimator', 'https://cloud-sizing-estimator' + base_st),
