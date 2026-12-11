@@ -1,4 +1,4 @@
-name: Keep Streamlit Apps Alive
+name: Keep Streamlit Apps and Websites Alive
 
 on:
   schedule:
@@ -19,34 +19,60 @@ jobs:
           pip install playwright
           playwright install chromium
 
-      - name: Acessar e manter os 4 apps ativos
+      - name: Monitorar e manter serviços ativos
         run: |
           python -c "
           from playwright.sync_api import sync_playwright
-          import time
+          from datetime import datetime, timezone, timedelta
+          import time, sys
 
-          urls = [
-              'https://www.itrustyou.com.br',
-              'https://streamlit.app',
-              'https://streamlit.app',
-              'https://streamlit.app',
-              'https://streamlit.app'
+          servicos = [
+              ('CPA Smart Trainer', 'https://streamlit.app'),
+              ('Cloud Sizing Estimator', 'https://streamlit.app'),
+              ('RiskVision Cloud', 'https://streamlit.app'),
+              ('Jokenpo RPG Adventure', 'https://streamlit.app'),
+              ('Website Ricardo Missaglia', 'https://itrustyou.com.br')
           ]
+
+          fuso_br = timezone(timedelta(hours=-3))
+          falhas = []
+
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
               page = browser.new_page()
-              for url in urls:
-                  print(f'Acessando: {url}')
+              for nome, url in servicos:
+                  timestamp = datetime.now(fuso_br).strftime('%d/%m/%Y %H:%M:%S (BRT)')
+                  print(f'Verificando: {nome} ({url})...')
                   try:
-                      page.goto(url, timeout=60000)
+                      response = page.goto(url, timeout=60000)
+                      if not response or response.status >= 400:
+                          raise Exception('Status HTTP inválido')
                       time.sleep(15)
                       wake_btn = page.locator('button:has-text(\"Yes, get this app back up\")')
                       if wake_btn.count() > 0:
-                          print(f'App hibernando! Clicando para acordar {url}...')
+                          print(f'App hibernando! Acordando {nome}...')
                           wake_btn.click()
                           time.sleep(30)
-                      print(f'Sucesso: {url} ativo!')
-                  except Exception as e:
-                      print(f'Erro ao acessar {url}: {e}')
+                      print(f'✅ {nome} ativo!')
+                  except Exception:
+                      alerta = f'''
+          🚨 ALERTA DE INDISPONIBILIDADE
+
+          O monitoramento detectou que um dos seus serviços está indisponível.
+
+          Serviço: {nome}
+          URL: {url}
+          Status: Offline / Não respondeu à verificação de saúde
+          Data/Hora: {timestamp}
+          Ambiente: Produção
+
+          Ação recomendada: verificar logs, consumo de recursos e conectividade da aplicação.
+          '''
+                      print(alerta)
+                      falhas.append(nome)
               browser.close()
+
+          if falhas:
+              sys.exit(1)
           "
+
