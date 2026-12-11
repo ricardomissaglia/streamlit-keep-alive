@@ -1,0 +1,52 @@
+name: Keep Streamlit Apps Alive
+
+on:
+  schedule:
+    - cron: '0 8,20 * * *'
+  workflow_dispatch:
+
+jobs:
+  wake-apps:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Playwright e Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Acessar e manter os 4 apps ativos
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+          import time
+
+          urls = [
+              'https://www.itrustyou.com.br',
+              'https://streamlit.app',
+              'https://streamlit.app',
+              'https://streamlit.app',
+              'https://streamlit.app'
+          ]
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              for url in urls:
+                  print(f'Acessando: {url}')
+                  try:
+                      page.goto(url, timeout=60000)
+                      time.sleep(15)
+                      wake_btn = page.locator('button:has-text(\"Yes, get this app back up\")')
+                      if wake_btn.count() > 0:
+                          print(f'App hibernando! Clicando para acordar {url}...')
+                          wake_btn.click()
+                          time.sleep(30)
+                      print(f'Sucesso: {url} ativo!')
+                  except Exception as e:
+                      print(f'Erro ao acessar {url}: {e}')
+              browser.close()
+          "
