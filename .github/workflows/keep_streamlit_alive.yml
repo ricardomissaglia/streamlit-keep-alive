@@ -32,6 +32,7 @@ jobs:
               ('Cloud Sizing Estimator', 'https://cloud-sizing-estimator' + base_st),
               ('RiskVision Cloud', 'https://riskvision-cloud' + base_st),
               ('Jokenpo RPG Adventure', 'https://jokenpo-rpg-adventure' + base_st),
+              ('Function Point Estimator', 'https://function-point-estimator' + base_st),
               ('Website Ricardo Missaglia', 'https://www.' + 'itrustyou.com.br')
           ]
 
